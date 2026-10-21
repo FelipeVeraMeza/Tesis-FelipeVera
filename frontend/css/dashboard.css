@@ -357,6 +357,13 @@
   box-shadow: var(--sombra-sutil);
 }
 
+/* El desplazamiento horizontal convierte a la envoltura en el contenedor de
+   referencia del encabezado fijo: el desfase de 108px lo empujaría sobre las
+   primeras filas, por lo que dentro de ella el encabezado queda en su lugar */
+.tabla-envoltura thead th {
+  position: static;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;

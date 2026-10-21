@@ -40,6 +40,16 @@ PROCESOS_CRITICOS = {
     "gestion de la demanda ti": "demanda",
 }
 
+# La planilla identifica a los dueños de proceso por su nombre. Para resguardar
+# la identidad de los funcionarios (Ley N° 19.628), el sistema registra el cargo
+CARGOS_RESPONSABLES = {
+    "cambios": "Gestor de Cambios TI",
+    "incidentes": "Gestor de Incidentes",
+    "requerimientos": "Líder de Requerimientos",
+    "demanda": "Gestor de Demanda",
+}
+CARGO_GENERICO = "Responsable del proceso"
+
 
 def normalizar(texto: str) -> str:
     """Minúsculas sin acentos, para comparar nombres de forma tolerante."""
@@ -203,7 +213,7 @@ def construir_registros(df: pd.DataFrame) -> tuple[list, list, list]:
                 "nombre_proceso": nombre_proceso,
                 "codigo_proceso": codigo_proceso,
                 "descripcion": texto(registro.get("Perspectiva"), 250),
-                "responsable": texto(registro.get("Dueño del proceso"), 100),
+                "responsable": CARGOS_RESPONSABLES.get(codigo_proceso, CARGO_GENERICO),
                 "estado": "Activo",
                 "critico": codigo_proceso in PROCESOS_CRITICOS.values(),
             }
@@ -241,7 +251,7 @@ def construir_registros(df: pd.DataFrame) -> tuple[list, list, list]:
                 "tipo_grafico": 2 if numero(registro.get("Tipo gráfico")) == 0 else 1,
                 "estado": estado,
                 "viable": "Si" if viable else "No",
-                "dueno_proceso": texto(registro.get("Dueño del proceso"), 100),
+                "dueno_proceso": CARGOS_RESPONSABLES.get(codigo_proceso, CARGO_GENERICO),
                 "prioridad_impl": int(numero(registro.get("Prioridad de implementación")) or 0) or None,
                 "fuente_origen": texto(registro.get("Fuente  de información"), 50),
                 "observaciones": texto(registro.get("Observaciones Internas"), 350),

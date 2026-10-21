@@ -30,3 +30,6 @@ docs/fuentes/
 htmlcov/
 Thumbs.db
 desktop.ini
+
+# Base local de pruebas (docs/memoria/herramientas)
+*.sqlite

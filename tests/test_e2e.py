@@ -73,13 +73,22 @@ def _limpiar_periodo(periodo: str) -> None:
     try:
         from app import config, db  # noqa: F401
 
+        cabeceras_servicio = {
+            "apikey": config.SUPABASE_SECRET_KEY,
+            "Authorization": f"Bearer {config.SUPABASE_SECRET_KEY}",
+        }
         requests.delete(
             f"{config.SUPABASE_URL}/rest/v1/resultado_kpi",
-            headers={
-                "apikey": config.SUPABASE_SECRET_KEY,
-                "Authorization": f"Bearer {config.SUPABASE_SECRET_KEY}",
-            },
+            headers=cabeceras_servicio,
             params={"periodo": f"eq.{periodo}"},
+            timeout=TIEMPO_LIMITE,
+        )
+        # El registro de la carga también se elimina, para que el archivo de
+        # prueba no quede en el historial de cargas
+        requests.delete(
+            f"{config.SUPABASE_URL}/rest/v1/fuente_dato",
+            headers=cabeceras_servicio,
+            params={"periodos_cargados": f"eq.{periodo}"},
             timeout=TIEMPO_LIMITE,
         )
     except Exception:  # noqa: BLE001

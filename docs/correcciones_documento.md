@@ -1,281 +1,98 @@
-# Correcciones a aplicar en la memoria
+# Revisión de la memoria frente al sistema
 
-Discrepancias detectadas entre el documento `100%-ICCI-Felipe Vera.docx` y el
-sistema efectivamente implementado. Cada punto indica dónde está el texto y con
-qué reemplazarlo.
+Revisión de `100%-ICCI-Felipe Vera.docx` contrastada con el código, la base de
+datos y la planilla institucional `KPIs_TI_Procesos_v2.xlsx` (octubre de 2026).
 
----
+## Archivos
 
-## 1. Motor de base de datos
+| Archivo | Para qué sirve |
+|---|---|
+| `100%-ICCI-Felipe Vera (versión final).docx` | **Documento de trabajo.** Todos los cambios ya aplicados y un comentario en cada lugar modificado, con el motivo y el texto anterior (`CAMBIO…`, `AGREGADO…`). Los comentarios `PENDIENTE…` marcan lo que falta. |
+| `100%-ICCI-Felipe Vera (revisado).docx` | Respaldo con control de cambios: cada corrección se puede aceptar o rechazar. |
+| `100%-ICCI-Felipe Vera (versión final).pdf` | Vista final, sin comentarios (131 páginas). |
+| `docs/memoria/figuras/`, `docs/memoria/capturas/` | Diagramas, fragmentos de código y capturas usadas en la memoria. |
+| `docs/memoria/herramientas/` | Scripts para regenerar figuras y capturas, y para ejecutar el sistema en local sin Supabase. |
 
-**Dónde:** sección 7 *Implementación del Sistema*, subsección *Creación y
-configuración de la base de datos Oracle XE*. También se menciona en Alcances,
-Factibilidad Técnica, Arquitectura del Sistema y Conclusiones.
-
-**Situación:** el documento describe Oracle Database Express Edition y las
-Figuras 27 a 29 muestran Oracle SQL Developer. La implementación utiliza
-PostgreSQL sobre Supabase.
-
-**Importante:** el modelo lógico no cambió. Las siete tablas del diseño
-(Tablas 17 a 23), sus claves primarias y foráneas, las restricciones de
-integridad y la normalización hasta 3FN se mantienen exactamente como fueron
-definidas. Solo cambia el motor que las aloja.
-
-### Texto propuesto para reemplazar la subsección
-
-> **Creación y configuración de la base de datos**
->
-> La base de datos del sistema fue implementada sobre PostgreSQL, utilizando
-> la plataforma Supabase como entorno de alojamiento. Esta decisión respondió a
-> la necesidad de disponer de un entorno operativo inmediato, sin requerir la
-> instalación y administración de un motor local en cada equipo, facilitando
-> tanto el desarrollo como la evaluación del prototipo.
->
-> La construcción del modelo físico se realizó a partir del modelo lógico
-> previamente definido, transformando las entidades conceptuales en tablas
-> relacionales. La estructura final incluyó las entidades Rol, Usuario,
-> Proceso_TI, Indicador_KPI, Meta_KPI, Resultado_KPI y Fuente_Dato,
-> manteniendo íntegramente el diseño normalizado hasta la tercera forma normal.
->
-> Cada tabla fue creada mediante sentencias SQL versionadas en el repositorio
-> del proyecto, lo que permite reconstruir el esquema completo de forma
-> reproducible. Se implementaron secuencias para la generación automática de
-> claves primarias y se establecieron claves foráneas que garantizan la
-> integridad referencial entre procesos, indicadores, metas y resultados
-> históricos.
->
-> Adicionalmente, se aplicaron políticas de seguridad a nivel de fila (Row
-> Level Security) sobre todas las tablas, de modo que el acceso a los datos
-> queda restringido exclusivamente a la capa de aplicación, dando cumplimiento
-> al requisito no funcional RNF3.
-
-### Figuras a reemplazar
-
-| Figura | Contenido actual | Reemplazar por |
-|---|---|---|
-| 27 | Creación de usuario en Oracle XE | Panel de Supabase con el proyecto creado |
-| 28 | Código para crear base de datos en Oracle XE | Script `01_esquema.sql` en el editor |
-| 29 | Vista de la base de datos en Oracle XE | Table Editor de Supabase con las tablas |
-
-### Nota sugerida para la Factibilidad Técnica
-
-> El motor PostgreSQL mantiene la condición de software libre considerada en el
-> análisis de factibilidad, sin costos de licenciamiento. La capa de acceso a
-> datos del sistema está encapsulada en un único módulo, de modo que una
-> eventual migración a otro motor relacional no afecta al resto de la
-> aplicación.
+El original no se modificó. Para limpiar los comentarios de cambio cuando ya
+no los necesites: en Word, **Revisar → Eliminar → Eliminar todos los
+comentarios** (hazlo después de resolver los `PENDIENTE`).
 
 ---
 
-## 2. Origen y período de los datos históricos
+## 1. Qué se corrigió
 
-**Dónde:** sección 7, subsección *Creación y configuración de la base de datos*.
+**Coherencia con el sistema**
+- Oracle XE → PostgreSQL (Supabase) en todo el documento, con la justificación del cambio; tipos de datos de las Tablas 17 a 23.
+- Datos reales frente a simulados: 44 mediciones efectivas (Jira); en el alcance, 36 mediciones en 6 de los 11 indicadores; los otros 5 son simulados. Se declara en la implementación, en las limitaciones y en las conclusiones.
+- Metas «TBD» de las Tablas 11 a 14; cuatro perfiles de usuario; backend modular; ETL, correo SMTP y conector con Jira tal como están implementados; arquitectura unificada en cuatro capas.
+- Incoherencias internas: «entrevistas simuladas» (Tabla 2) frente a la Metodología; roles de Incidentes y de Requerimientos copiados desde otros procesos; notas «en conjunto con recursos humanos»; «Actualmente» en la etapa del prototipo; «tiempo real» frente a la limitación de latencia.
 
-**Texto actual:**
+**Contenido nuevo**
+- Resumen y Abstract, con palabras clave; Glosario; Anexos A (instrumento de juicio de expertos), B (formato de carga) y C (servicios de la API).
+- Sección «Interfaz final del sistema» con 11 capturas (Figuras 35 a 45), reportes (RF6) e incidencias (RF8).
+- Capítulo 8, «Pruebas y validación»: 201 pruebas (Tabla 24 y Figura 46), rendimiento (Tabla 25) y trazabilidad de requisitos (Tablas 26 y 27).
+- Factibilidad económica con cifras (Power BI Pro, USD 14 por usuario al mes) y respuesta explícita a la pregunta de investigación.
 
-> «Estas mediciones fueron generadas e ingresadas como datos sintéticos para los
-> meses de marzo a octubre del año 2025 (…)»
+**Figuras**
+- Rehechas: C1, C2, C3, flujo, capas, modelo entidad–relación y modelo físico (el diagrama de clases anterior tenía errores graves); estructura de directorios (Figura 19).
+- Las capturas de Oracle (Figuras 27 a 31) se reemplazaron por código real; las de la interfaz antigua (32 a 34), por capturas actuales.
+- Todas las leyendas quedan en la misma página que su figura o tabla.
 
-**Situación:** el sistema fue cargado con las mediciones reales registradas en
-la planilla institucional, correspondientes a septiembre de 2024 a marzo de
-2025. Esto **fortalece** el trabajo: los indicadores se validaron con datos
-efectivamente levantados en la Gerencia de TI.
+**APA y bibliografía**
+- Se eliminaron **8 referencias que no existen o no se pudieron verificar** (Zhao, 2021; Sun, 2023; Harris, M., 2021; Rodríguez y Salinas, 2022; Rodríguez et al., 2021; IDC, 2023; Gartner, 2022; Eckerson, 2021) y una ajena al tema (Marquis y Huston, enfermería). Las citadas en el texto (Zhao y Gartner) se reemplazaron por fuentes verificables.
+- Corregidas: Padilla et al. (2018; la de 2020 no existe con ese título), Sarikaya et al. (2019), Watson (2009), Munzner (2014).
+- Todas las referencias de la lista quedaron citadas en el texto, con el formato del documento: «(Autor, año)», «y» entre dos autores y «et al.» desde tres.
+- Se agregaron 14 referencias (ISO/IEC 25010, Ley 21.719, Flask, PostgreSQL, dos de Supabase, Chart.js, pytest, GitHub Actions, Fielding, Leys et al., Montgomery et al., Moriarty et al. y Klensin) y se reubicaron 2 en orden alfabético (Martins, Raeburn), con títulos y revistas en cursiva y fechas en español.
 
-### Texto propuesto
-
-> Durante esta fase se incorporó el catálogo de indicadores definido en el
-> archivo interno KPIs_TI_Procesos_v2.xlsx, que consolida el levantamiento
-> realizado en la Gerencia de TI: 21 procesos identificados, 44 indicadores
-> catalogados y 145 mediciones históricas correspondientes al período
-> comprendido entre septiembre de 2024 y marzo de 2025.
->
-> Estas mediciones provienen de los registros operativos de la organización,
-> cuya fuente primaria es la herramienta Jira para los procesos de Gestión de
-> Cambios, Incidentes y Requerimientos. Los datos fueron anonimizados y
-> presentados bajo la identidad ficticia AFP Horizonte, conforme a las políticas
-> de confidencialidad de la institución.
->
-> El uso de mediciones reales permitió validar el cálculo de los indicadores, el
-> comportamiento de los gráficos de tendencia y la lógica de clasificación de
-> estados sobre información representativa de la operación efectiva de la
-> Gerencia.
+**Redacción**
+- Párrafos de apertura reescritos de forma más directa; «garantiza» bajó de 31 a 15 usos y se redujeron «integral» y «fundamental».
+- Erratas: «información.El», «PowerBI», «semi-automatizado», «multi-entidad», «historial histórico», «Fuente_Dato002E», «no cumplía», «organiación», entre otras.
 
 ---
 
-## 3. Versión del archivo de KPIs
+## 2. Pendiente (solo tú puedes resolverlo)
 
-**Dónde:** sección 7, misma subsección.
-
-**Texto actual:** `KPIs_TI_Procesos_v7.xlsx`
-
-**Reemplazar por:** `KPIs_TI_Procesos_v2.xlsx`
-
-Es el archivo efectivamente utilizado en la importación. La versión v7 no
-existe entre los archivos del proyecto.
-
----
-
-## 4. Nombre del archivo del backend
-
-**Dónde:** sección 7, subsección *Desarrollo del backend con Python y Flask*.
-
-**Texto actual:**
-
-> «El archivo principal del backend, denominado appy.py (…)»
-
-**Situación:** además de la errata (`appy.py`), el backend se organizó en
-módulos separados por responsabilidad, no en un archivo único.
-
-### Texto propuesto
-
-> La capa de aplicación se organizó de forma modular, separando las
-> responsabilidades en distintos componentes:
->
-> - `api.py` — define los endpoints REST y la serialización de respuestas.
-> - `db.py` — encapsula el acceso a la base de datos.
-> - `auth.py` — autenticación, cifrado de contraseñas y control de acceso por rol.
-> - `etl.py` — validación de archivos y cálculo de los indicadores.
-> - `kpi.py` — evaluación de estados, cumplimiento y proyecciones.
-> - `notificaciones.py` — emisión de alertas hacia los responsables de proceso.
-> - `reportes.py` — generación de reportes consolidados.
->
-> Esta separación facilita la mantenibilidad del código y el cumplimiento del
-> requisito no funcional RNF6.
+| Prioridad | Pendiente |
+|---|---|
+| **Alta** | **Juicio de expertos** (objetivo 7): aplicar el instrumento del Anexo A a 2 o 3 expertos y reportar los resultados en la sección 8. |
+| **Alta** | **Origen de las metas** de las Tablas 11 a 14: indicar quién las definió. |
+| **Alta** | **Reactivar Supabase** (el dominio del proyecto ya no existe) o crear uno nuevo, y reimportar la planilla para que la base no tenga nombres de personas. |
+| Media | **Cronograma**: hay duraciones que no cuadran con sus fechas, un vacío entre octubre y noviembre, y falta el trabajo de 2026. |
+| Media | Valorizar las 560 HH en pesos chilenos (factibilidad económica). |
+| Baja | Año de la portada (2025); límite de palabras del Resumen según la Escuela; mover a un anexo las figuras de instalación de VS Code (16 a 21). |
 
 ---
 
-## 5. Biblioteca de conexión
+## 3. Cambios en el proyecto para mantener la coherencia
 
-**Dónde:** sección 7, misma subsección.
+| Archivo | Cambio |
+|---|---|
+| `backend/scripts/importar_excel.py` | Registra el cargo del responsable, no el nombre de la persona |
+| `frontend/css/dashboard.css` | El encabezado de las tablas ya no tapa la primera fila |
+| `tests/test_e2e.py` | La limpieza borra también el registro de la carga de prueba |
+| `README.md` | Cifras, rendimiento, perfiles y advertencia sobre las plantillas |
 
-**Texto actual:** «La conexión permanente a Oracle mediante la biblioteca
-oracledb.»
-
-**Texto propuesto:**
-
-> El acceso a la base de datos PostgreSQL se realiza a través de su interfaz
-> REST para las operaciones de consulta y escritura, y mediante la biblioteca
-> `psycopg2` para las tareas de creación y mantenimiento del esquema.
+Las 201 pruebas siguen aprobadas.
 
 ---
 
-## 6. Alcance del catálogo de indicadores
+## 4. Para la defensa
 
-**Dónde:** sección *Alcances*, y sección 2 *Selección y definición de KPIs*.
+- Supabase en el plan gratuito se suspende tras 7 días sin uso: reactívalo unos días antes.
+- No cargues `docs/plantillas/*.csv` en la base real: usan los períodos 2025-01 a 2025-06 y reemplazan las mediciones efectivas.
+- En pantallas angostas el encabezado se monta sobre las pestañas (RNF5, declarado «Parcial»).
+- **Preguntas probables:**
+  - ¿Por qué PostgreSQL y no Oracle?
+  - ¿Cuántos datos son reales?
+  - ¿Dónde está el juicio de expertos?
+  - ¿Por qué la vista Tendencias muestra «estable» con R² = 0,72?
+  - ¿Por qué un proceso con 96 % aparece en rojo? El color depende de cuántos indicadores están en alerta, no del porcentaje.
 
-**Situación:** el documento se centra en 11 indicadores de cuatro procesos
-críticos. El sistema implementado incorpora el catálogo completo del
-levantamiento (44 indicadores en 21 procesos), destacando los cuatro procesos
-críticos en el panel principal.
+## 5. Probar en local sin Supabase
 
-**Sugerencia:** conservar el alcance declarado y agregar un párrafo que
-explicite el alcance ampliado, ya que constituye un resultado adicional del
-trabajo.
-
-### Párrafo propuesto para agregar en Alcances
-
-> Si bien el análisis y la validación se concentran en los cuatro procesos
-> críticos definidos, el sistema incorpora la totalidad del catálogo levantado
-> en la Gerencia de TI —21 procesos y 44 indicadores— con el fin de reflejar
-> fielmente la situación de la organización. El panel principal prioriza los
-> procesos críticos, mientras que el resto del catálogo permanece accesible
-> para consulta.
->
-> Esta decisión permitió constatar un hallazgo relevante del diagnóstico: de
-> los 44 indicadores catalogados, únicamente 9 resultaron viables de medir con
-> la información disponible. El sistema distingue explícitamente los
-> indicadores medidos de aquellos aún no implementados, informando la cobertura
-> de cada proceso en lugar de asumir valores por defecto.
-
----
-
-## 7. Resultados de las pruebas de rendimiento
-
-**Dónde:** sección 7, subsección *Validación técnica de la implementación*.
-
-**Situación:** el documento enumera las pruebas realizadas pero no presenta
-resultados medidos. El requisito RNF1 establece un umbral de 10 segundos.
-
-### Tabla propuesta para incorporar
-
-Mediciones obtenidas con `backend/scripts/medir_rendimiento.py`, sobre 5 repeticiones
-por operación:
-
-| Operación | Promedio | Máximo | Resultado |
-|---|---|---|---|
-| Autenticación | 0,548 s | 0,631 s | Cumple |
-| Consulta de KPI (procesos críticos) | 0,855 s | 0,955 s | Cumple |
-| Consulta de KPI (catálogo completo) | 0,869 s | 1,090 s | Cumple |
-| Resumen por proceso | 0,874 s | 1,022 s | Cumple |
-| Consulta de alertas | 0,895 s | 1,191 s | Cumple |
-| Carga y procesamiento ETL | 0,884 s | 1,022 s | Cumple |
-| Exportación CSV | 0,904 s | 1,045 s | Cumple |
-| Generación de reporte | 1,730 s | 1,936 s | Cumple |
-
-### Párrafo propuesto
-
-> Las mediciones confirman que todas las operaciones se completan holgadamente
-> bajo el umbral de 10 segundos establecido en el requisito RNF1. La carga y
-> procesamiento de un archivo mensual, que constituye la operación crítica del
-> sistema, se resuelve en 0,884 segundos en promedio.
->
-> Cabe señalar que estos tiempos incluyen la latencia de red hacia la base de
-> datos alojada en la nube; en una instalación local los valores serían
-> menores.
-
----
-
-## 8. Funcionalidades incorporadas posteriormente
-
-Las siguientes capacidades fueron implementadas y conviene reflejarlas en el
-documento, ya que corresponden a requisitos declarados en las Tablas 15 y 16:
-
-| Requisito | Implementación | Dónde documentarlo |
-|---|---|---|
-| RF1 — Carga de archivos | Admite CSV y Excel (.xlsx) | Módulo de carga y actualización de datos |
-| RF5 — Dashboards personalizados | Cuatro vistas diferenciadas por perfil | Implementación del frontend |
-| RF6 — Reportes y exportación | Exportación CSV y reporte consolidado imprimible en PDF | Nueva subsección |
-| RF8 — Registro de incidencias | Formulario de reporte y tabla `incidencia` | Nueva subsección |
-| RNF3 — Seguridad | Row Level Security sobre todas las tablas | Creación de la base de datos |
-
-### Texto propuesto para el reporte en PDF (RF6)
-
-> **Generación de reportes consolidados**
->
-> Para dar cumplimiento al requisito de emisión de reportes, se incorporó un
-> módulo que genera un documento consolidado con el estado de los indicadores,
-> el cumplimiento por proceso y las desviaciones detectadas. El reporte incluye
-> el alcance consultado, el período de las mediciones, la fecha de emisión y el
-> usuario que lo genera, garantizando su trazabilidad.
->
-> El documento se produce con estilos de impresión que permiten guardarlo
-> directamente como PDF desde el navegador, manteniendo la coherencia con la
-> capa de presentación del sistema sin incorporar dependencias adicionales.
-
-### Texto propuesto para el registro de incidencias (RF8)
-
-> **Registro de incidencias técnicas**
->
-> El sistema incorpora un módulo que permite a cualquier usuario reportar
-> errores o comportamientos inesperados detectados durante su uso. El formulario
-> solicita el módulo afectado, la severidad, un título y una descripción del
-> problema.
->
-> Cada incidencia queda registrada con el usuario que la reportó y la fecha,
-> quedando disponible para su revisión por parte del administrador del sistema.
-> Este registro es independiente del proceso de Gestión de Incidentes TI, que
-> corresponde a un proceso del negocio medido mediante sus propios indicadores.
-
----
-
-## Resumen de prioridad
-
-| Prioridad | Corrección | Motivo |
-|---|---|---|
-| **Alta** | 1 · Motor de base de datos | Contradicción verificable con figuras |
-| **Alta** | 2 · Origen de los datos | El texto subestima el resultado obtenido |
-| **Alta** | 7 · Resultados de rendimiento | RNF1 sin evidencia documentada |
-| Media | 3 · Versión del archivo | Errata verificable |
-| Media | 4 y 5 · Backend y biblioteca | Erratas y descripción desactualizada |
-| Media | 8 · Funcionalidades nuevas | Requisitos cumplidos sin documentar |
-| Baja | 6 · Alcance del catálogo | Mejora la presentación del hallazgo |
+```bash
+cd docs/memoria/herramientas
+python supabase_local.py kpi_local.sqlite 54321          # terminal 1
+bash reconstruir.sh                                      # terminal 2
+SUPABASE_URL=http://127.0.0.1:54321 python ../../../backend/run.py
+```

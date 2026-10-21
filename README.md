@@ -18,8 +18,8 @@ importado desde la planilla institucional `KPIs_TI_Procesos_v2.xlsx`:
 | Procesos identificados | 21 (4 definidos como críticos) |
 | Indicadores catalogados | 44 |
 | Indicadores viables de medir | 9 |
-| Indicadores con medición registrada | 34 |
-| Resultados históricos | 145 (septiembre 2024 a marzo 2025) |
+| Indicadores con medición registrada | 8 |
+| Resultados históricos | 44 (septiembre 2024 a marzo 2025) |
 
 Los cuatro procesos críticos, que constituyen el alcance del proyecto, son
 Gestión de Cambios TI, Gestión de Incidentes TI, Gestión de Requerimientos TI y
@@ -30,11 +30,16 @@ La distinción entre indicadores medidos y no medidos se conserva: el sistema
 informa la cobertura de cada proceso en lugar de asumir un valor cero para lo
 que aún no se implementa.
 
-**Cobertura de los procesos críticos:** 10 de los 11 indicadores definidos
-cuentan con mediciones. El indicador *Capacidad de cierre de incidentes* está
-definido en la ficha técnica y el sistema lo calcula, pero la planilla del
-levantamiento no registra valores para él; aparece como *Sin datos* hasta que
-se cargue el primer período.
+**Cobertura de los procesos críticos:** 6 de los 11 indicadores definidos
+cuentan con mediciones efectivas en el levantamiento (36 mediciones). Los otros
+5 —los dos de Gestión de la Demanda, *Capacidad de cierre de incidentes*,
+*Cantidad de requerimientos rechazados* y *Porcentaje de resolución dentro de
+SLA*— están definidos en las fichas técnicas y el sistema los calcula, pero la
+planilla no registra valores para ellos; sus series son simuladas.
+
+Los nombres de los dueños de proceso que trae la planilla no se importan: el
+sistema registra el cargo del responsable, para resguardar la identidad de los
+funcionarios.
 
 Las fórmulas de cálculo corresponden a las fichas técnicas documentadas en las
 Tablas 11 a 14 de la memoria.
@@ -156,7 +161,8 @@ Proyecto_KPI/
     ├── guia_defensa.md           Guion y preguntas previsibles
     ├── argumentos_defensa.md     Hallazgos e impacto del trabajo
     ├── evidencia/                Salidas de respaldo
-    ├── correcciones_documento.md Discrepancias con la memoria
+    ├── correcciones_documento.md Revisión de la memoria frente al sistema
+    ├── memoria/                  Figuras, capturas y herramientas de la memoria
     ├── plantillas/               Archivos CSV de ejemplo
     └── fuentes/                  Documentos institucionales (no versionados)
 ```
@@ -197,7 +203,7 @@ python backend/scripts/init_db.py --verificar
 python backend/scripts/importar_excel.py "<ruta>/KPIs_TI_Procesos_v2.xlsx"
 ```
 
-Carga los 21 procesos, los 44 indicadores con sus fichas técnicas y los 145
+Carga los 21 procesos, los 44 indicadores con sus fichas técnicas y los 44
 resultados históricos medidos entre septiembre de 2024 y marzo de 2025.
 Reemplaza el catálogo existente, sin afectar a los usuarios ni a los roles.
 
@@ -244,6 +250,12 @@ resultados.
 
 En `docs/plantillas/` hay un archivo por proceso con seis períodos de
 datos, que sirven tanto de prueba como de plantilla.
+
+> **Precaución.** Las plantillas usan los períodos 2025-01 a 2025-06, que se
+> superponen con las mediciones efectivas del levantamiento (hasta 2025-03).
+> Como recargar un período lo actualiza, cargarlas en la base real reemplaza
+> esas mediciones. Para probar la carga, use una base de prueba o cambie los
+> períodos del archivo.
 
 ### Formato de los archivos
 
@@ -321,16 +333,16 @@ en la cabecera `Authorization: Bearer <token>`.
 | RF2 Validación automática | `etl.validar_y_leer()` · normalización con pandas/NumPy |
 | RF3 Procesamiento de indicadores | `etl.CALCULADORAS` |
 | RF4 Usuarios y autenticación | `auth.py` · tablas `rol` y `usuario` |
-| RF5 Dashboards personalizados | Cuatro vistas diferenciadas por perfil |
+| RF5 Dashboards personalizados | Seis vistas de análisis, con enfoque según el perfil |
 | RF6 Exportación de resultados | `/api/exportar` (CSV) · `/api/reporte` (PDF) |
 | RF7 Alertas automáticas | `kpi.alertas()` · panel de alertas · `notificaciones.py` |
 | RF9 Seguimiento histórico | Tabla `resultado_kpi` por período |
 | RF10 Módulo predictivo básico | `kpi.proyectar()` (regresión lineal) |
 | RF8 Registro de incidencias | `/api/incidencias` · tabla `incidencia` |
-| RNF1 Rendimiento | `medir_rendimiento.py` · máximo medido 1,94 s |
+| RNF1 Rendimiento | `medir_rendimiento.py` · máximo medido 1,743 s |
 | RNF3 Seguridad | PBKDF2-SHA256 · roles · Row Level Security |
 | RNF4 Escalabilidad | Nuevos KPI se agregan como registros, sin tocar el esquema |
-| RNF5 Usabilidad | Interfaz responsiva |
+| RNF5 Usabilidad | Interfaz responsiva; en pantallas angostas el encabezado se superpone a las pestañas (pendiente) |
 
 ---
 
@@ -339,15 +351,16 @@ en la cabecera `Authorization: Bearer <token>`.
 El panel se adapta al perfil del usuario, conforme a los usuarios definidos en
 el alcance del proyecto:
 
-| Perfil | Vista | Enfoque inicial | Carga | Notifica | Reportes |
+| Perfil | Vista | Nivel | Carga | Notifica | Reportes |
 |---|---|---|---|---|---|
-| Gerente | Ejecutiva | Procesos críticos | — | Sí | Sí |
-| Líder | Consolidada | Procesos críticos | — | Sí | Sí |
-| Analista | Análisis | Catálogo completo | Sí | — | Sí |
-| Administrador | Administración | Catálogo completo | Sí | Sí | Sí |
+| Gerente | Vista ejecutiva | Estratégico | — | Sí | Sí |
+| Líder | Dashboard consolidado | Táctico | — | Sí | Sí |
+| Analista | Panel de análisis | Táctico | Sí | — | Sí |
+| Administrador | Panel de administración | Estratégico | Sí | Sí | Sí |
 
-Los perfiles con enfoque en procesos críticos parten mostrando esos cuatro
-procesos, pero conservan acceso al catálogo completo desde el selector.
+Todos los perfiles parten mostrando los cuatro procesos críticos que conforman
+el alcance del proyecto y conservan acceso al resto del catálogo desde el
+selector de procesos.
 
 ---
 
@@ -357,14 +370,14 @@ procesos, pero conservan acceso al catálogo completo desde el selector.
 python -m pytest
 ```
 
-**182 pruebas** organizadas por tipo:
+**201 pruebas** organizadas por tipo:
 
 | Módulo | Pruebas | Qué verifica |
 |---|---:|---|
 | `test_etl.py` | 37 | Fórmulas, validaciones de integridad y normalización |
-| `test_kpi.py` | 37 | Evaluación del desempeño, cumplimiento y proyecciones |
+| `test_kpi.py` | 53 | Evaluación del desempeño, cumplimiento y proyecciones |
 | `test_seguridad.py` | 21 | Cifrado, sesiones y atribuciones por perfil |
-| `test_api.py` | 46 | Endpoints, contratos y códigos de respuesta |
+| `test_api.py` | 49 | Endpoints, contratos y códigos de respuesta |
 | `test_e2e.py` | 41 | Integración, flujos completos, rendimiento y concurrencia |
 
 Las tres primeras baterías se ejecutan sin base de datos ni servidor. Las de
@@ -382,17 +395,20 @@ python backend/scripts/medir_rendimiento.py
 ```
 
 Mide los tiempos de respuesta de cada operación y los contrasta con el umbral
-de 10 segundos establecido en el requisito. Resultados obtenidos sobre 5
-repeticiones:
+de 10 segundos establecido en el requisito. Resultados registrados en
+[docs/evidencia/medicion_rendimiento.txt](docs/evidencia/medicion_rendimiento.txt),
+sobre 3 repeticiones (son las cifras de la Tabla 25 de la memoria):
 
 | Operación | Promedio | Máximo |
 |---|---|---|
-| Autenticación | 0,548 s | 0,631 s |
-| Consulta de KPI (críticos) | 0,855 s | 0,955 s |
-| Consulta de KPI (catálogo completo) | 0,869 s | 1,090 s |
-| Carga y procesamiento ETL | 0,884 s | 1,022 s |
-| Exportación CSV | 0,904 s | 1,045 s |
-| Generación de reporte | 1,730 s | 1,936 s |
+| Autenticación | 0,568 s | 0,590 s |
+| Consulta de KPI (críticos) | 0,785 s | 0,844 s |
+| Consulta de KPI (catálogo completo) | 0,811 s | 0,880 s |
+| Resumen por proceso | 0,980 s | 1,217 s |
+| Consulta de alertas | 0,867 s | 0,947 s |
+| Carga y procesamiento ETL | 1,006 s | 1,264 s |
+| Exportación CSV | 1,091 s | 1,394 s |
+| Generación de reporte | 1,636 s | 1,743 s |
 
 Todas las operaciones se completan bajo el umbral. Los tiempos incluyen la
 latencia de red hacia la base de datos alojada en la nube.
@@ -475,15 +491,19 @@ resultara accesible.
 
 Conforme a lo declarado en la memoria, el sistema es un **prototipo funcional**:
 
-- La carga de datos es mediante archivos CSV; no hay conexión directa a los
-  sistemas transaccionales.
+- La carga de datos es mediante archivos CSV o Excel; el conector con Jira está
+  desarrollado, pero requiere credenciales institucionales para operar.
 - La actualización de los indicadores no es en tiempo real: depende de la
   periodicidad con que se carguen los archivos.
 - El módulo predictivo se limita a proyecciones estadísticas lineales sobre la
   serie histórica; no incorpora algoritmos de Machine Learning.
 - El alcance cubre los cuatro procesos críticos definidos en el diagnóstico.
-- Los datos utilizados son ficticios, por las políticas de confidencialidad de
-  la organización.
+- Las mediciones combinan registros efectivos del levantamiento (anonimizados
+  bajo la identidad AFP Horizonte) y mediciones simuladas, identificadas con la
+  fuente *Simulado*. Cinco de los once indicadores del alcance son íntegramente
+  simulados.
+- En el plan gratuito, Supabase suspende el proyecto tras un período de
+  inactividad: antes de una demostración hay que reactivarlo desde su panel.
 
 ---
 
