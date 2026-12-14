@@ -35,7 +35,12 @@ jobs:
       - name: Ejecutar pruebas unitarias
         run: python -m pytest tests/test_kpi.py tests/test_etl.py tests/test_seguridad.py -q
 
+      # La aplicacion exige estas variables al iniciar. Son valores ficticios:
+      # las pruebas sustituyen el acceso a datos y no se conectan a ningun servicio
       - name: Ejecutar pruebas de la API
+        env:
+          SUPABASE_URL: http://127.0.0.1:1
+          SUPABASE_SECRET_KEY: valor-ficticio-para-pruebas
         run: python -m pytest tests/test_api.py -q
 
       # Las pruebas E2E se omiten solas si el servidor no esta disponible
