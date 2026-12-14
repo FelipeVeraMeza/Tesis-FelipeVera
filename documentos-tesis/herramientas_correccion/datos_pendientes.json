@@ -1,0 +1,11 @@
+{
+  "minutos_por_indicador": 25,
+  "minutos_sistema": 8,
+  "meta_reduccion": 80,
+  "n_expertos": null,
+  "expertos": [],
+  "puntajes": {},
+  "promedio_expertos": null,
+  "analisis_expertos": null,
+  "conclusion_expertos": null
+}

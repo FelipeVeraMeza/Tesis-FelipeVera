@@ -33,3 +33,7 @@ desktop.ini
 
 # Base local de pruebas (docs/memoria/herramientas)
 *.sqlite
+
+# Documentos de la memoria y de la defensa, versionados a pedido del autor
+!documentos-tesis/**/*.docx
+!documentos-tesis/*.docx
